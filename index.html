@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1021">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Neon Snake">
+  <meta name="description" content="Modern Classic Snake — Nokia-inspired arcade gameplay with custom circular character heads, smooth animations, and mobile touch controls.">
+  <title>Neon Snake — Modern Classic Arcade</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Animated ambient background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== 1. MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen screen--active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <header class="brand-header">
+          <div class="brand-badge">
+            <span class="pulse-dot"></span>
+            <span>CLASSIC ARCADE REIMAGINED</span>
+          </div>
+
+          <div class="logo-lockup">
+            <div class="logo-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#logoBg)" stroke="rgba(56, 239, 125, 0.45)" stroke-width="2"/>
+                <path d="M16 44 H37 V31 H23 V20 H41" stroke="url(#snakeGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="44" cy="20" r="6" fill="#38ef7d" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="46" cy="42" r="4.5" fill="#ff5c8a"/>
+                <defs>
+                  <linearGradient id="logoBg" x1="4" y1="4" x2="60" y2="60">
+                    <stop offset="0%" stop-color="#111936"/>
+                    <stop offset="100%" stop-color="#1b294b"/>
+                  </linearGradient>
+                  <linearGradient id="snakeGrad" x1="16" y1="44" x2="41" y2="20">
+                    <stop offset="0%" stop-color="#0ea5e9"/>
+                    <stop offset="100%" stop-color="#38ef7d"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="logo-text">
+              <h1 class="game-title">NEON <span>SNAKE</span></h1>
+              <p class="game-subtitle">Classic Nokia Rules · Modern Feel</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- Active Character Pill -->
+        <button id="btn-menu-character-preview" class="active-char-banner" type="button" aria-label="Change snake character">
+          <div class="char-avatar-ring" id="menu-char-ring">
+            <img id="menu-char-img" src="./assets/characters/char-1.jpg" alt="Selected character">
+          </div>
+          <div class="active-char-info">
+            <span class="active-char-label">SELECTED SNAKE</span>
+            <strong id="menu-char-name">Cap Vibes</strong>
+          </div>
+          <span class="active-char-action">Change</span>
+        </button>
+
+        <!-- Difficulty & Arena Mode Settings -->
+        <div class="setup-section">
+          <div class="setup-group">
+            <span class="setup-label">DIFFICULTY &amp; SCORE</span>
+            <div class="segmented-control segmented-control--3" role="radiogroup" aria-label="Difficulty">
+              <button class="seg-btn" data-difficulty="easy" type="button" role="radio" aria-checked="false">
+                <strong>Easy</strong>
+                <span>+1 pt · Slow</span>
+              </button>
+              <button class="seg-btn is-active" data-difficulty="medium" type="button" role="radio" aria-checked="true">
+                <strong>Medium</strong>
+                <span>+2 pts · Classic</span>
+              </button>
+              <button class="seg-btn" data-difficulty="hard" type="button" role="radio" aria-checked="false">
+                <strong>Hard</strong>
+                <span>+3 pts · Fast</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">ARENA MODE</span>
+            <div class="segmented-control segmented-control--2" role="radiogroup" aria-label="Arena Mode">
+              <button class="seg-btn is-active" data-mode="classic" type="button" role="radio" aria-checked="true">
+                <strong>Classic Wall</strong>
+                <span>Wall = Game Over</span>
+              </button>
+              <button class="seg-btn" data-mode="portal" type="button" role="radio" aria-checked="false">
+                <strong>Portal Wrap</strong>
+                <span>Pass walls · Self-hit only</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Score Stats -->
+        <div class="stats-grid">
+          <div class="stat-tile stat-tile--gold">
+            <span class="stat-label" id="menu-best-label">BEST SCORE (MEDIUM)</span>
+            <span id="menu-best-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label" id="menu-last-label">LAST SCORE</span>
+            <span id="menu-last-score" class="stat-value">—</span>
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn--primary btn--xl" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            <span>PLAY NOW</span>
+          </button>
+
+          <button id="btn-open-characters" class="btn btn--secondary btn--lg" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/>
+            </svg>
+            <span>SELECT CHARACTER</span>
+          </button>
+        </div>
+
+        <!-- Audio Preferences -->
+        <div class="audio-bar" role="group" aria-label="Audio Settings">
+          <button id="btn-menu-music" class="toggle-chip" type="button" aria-pressed="true">
+            <span class="toggle-chip-icon" aria-hidden="true">♪</span>
+            <span>Music: <strong id="menu-music-status">ON</strong></span>
+          </button>
+          <button id="btn-menu-sfx" class="toggle-chip" type="button" aria-pressed="true">
+            <span class="toggle-chip-icon" aria-hidden="true">✦</span>
+            <span>SFX: <strong id="menu-sfx-status">ON</strong></span>
+          </button>
+        </div>
+
+        <p class="controls-hint">
+          Desktop: Arrow Keys / WASD · Mobile: On-screen D-Pad or Swipe
+        </p>
+
+        <p class="menu-footer-credit">
+          copyright by wawan ganteng harat, dipersembahkan untuk bestie4x
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CHARACTER SELECTION ==================== -->
+    <section id="screen-characters" class="screen" aria-label="Character Selection" hidden>
+      <div class="characters-panel glass-panel">
+        <header class="panel-header">
+          <button id="btn-char-back" class="icon-btn" type="button" aria-label="Back to Main Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <div class="panel-title-wrap">
+            <h2>Choose Your Snake</h2>
+            <p>Your character appears as the circular snake head</p>
+          </div>
+          <div class="header-spacer" aria-hidden="true"></div>
+        </header>
+
+        <div id="character-grid" class="character-grid" role="radiogroup" aria-label="Snake Characters">
+          <!-- Populated dynamically from characters.js -->
+        </div>
+
+        <footer class="characters-footer">
+          <div class="selected-summary">
+            <div class="char-avatar-ring char-avatar-ring--sm" id="char-preview-ring">
+              <img id="char-preview-img" src="./assets/characters/char-1.jpg" alt="Preview">
+            </div>
+            <div>
+              <span class="summary-kicker">READY TO ROLL</span>
+              <strong id="char-preview-name">Cap Vibes</strong>
+            </div>
+          </div>
+          <button id="btn-confirm-character" class="btn btn--primary" type="button">
+            <span>CONFIRM &amp; PLAY</span>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== 3-6. GAMEPLAY & OVERLAYS ==================== -->
+    <section id="screen-game" class="screen screen--game" aria-label="Game Board" hidden>
+      <!-- Top HUD -->
+      <header class="game-hud glass-panel">
+        <div class="hud-left">
+          <div class="hud-char-badge" id="hud-char-badge">
+            <img id="hud-char-img" src="./assets/characters/char-1.jpg" alt="Current character">
+          </div>
+          <div class="hud-scores">
+            <div class="hud-metric">
+              <span class="hud-label">SCORE</span>
+              <span id="hud-score" class="hud-number">0</span>
+            </div>
+            <div class="hud-divider" aria-hidden="true"></div>
+            <div class="hud-metric">
+              <span class="hud-label">BEST</span>
+              <span id="hud-best" class="hud-number hud-number--gold">0</span>
+            </div>
+            <div class="hud-divider hud-hide-xs" aria-hidden="true"></div>
+            <div class="hud-metric hud-hide-xs">
+              <span class="hud-label" id="hud-mode-label">MEDIUM</span>
+              <span id="hud-speed" class="hud-number hud-number--accent">1.0x</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-hud-music" class="icon-btn icon-btn--sm" type="button" aria-label="Toggle Music" title="Toggle Music">
+            <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </button>
+          <button id="btn-hud-sfx" class="icon-btn icon-btn--sm" type="button" aria-label="Toggle Sound Effects" title="Toggle Sound Effects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path class="sfx-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+          <button id="btn-pause" class="icon-btn icon-btn--sm icon-btn--pause" type="button" aria-label="Pause Game" title="Pause (Space / P)">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1"/>
+              <rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Playfield + Mobile D-Pad Layout -->
+      <div class="play-area">
+        <div class="board-frame" id="board-frame">
+          <canvas id="game-canvas" aria-label="Snake Game Canvas"></canvas>
+
+          <!-- State 3: Ready / Countdown Overlay -->
+          <div id="overlay-countdown" class="board-overlay" hidden>
+            <div class="overlay-card countdown-card">
+              <div class="countdown-char-ring" id="countdown-char-ring">
+                <img id="countdown-char-img" src="./assets/characters/char-1.jpg" alt="Ready character">
+              </div>
+              <p class="countdown-label">GET READY</p>
+              <div id="countdown-value" class="countdown-value">3</div>
+              <p id="countdown-mode-pill" class="countdown-mode-pill">Medium (+2) · Classic Wall</p>
+              <p class="countdown-tip">Swipe or use Arrows / D-Pad</p>
+            </div>
+          </div>
+
+          <!-- State 5: Paused Overlay -->
+          <div id="overlay-paused" class="board-overlay" hidden>
+            <div class="overlay-card glass-panel">
+              <span class="overlay-badge">PAUSED</span>
+              <h2 class="overlay-title">Take a Breather</h2>
+              <div class="overlay-audio-row">
+                <button id="btn-pause-music" class="toggle-chip" type="button">
+                  <span>Music: <strong id="pause-music-status">ON</strong></span>
+                </button>
+                <button id="btn-pause-sfx" class="toggle-chip" type="button">
+                  <span>SFX: <strong id="pause-sfx-status">ON</strong></span>
+                </button>
+              </div>
+              <div class="overlay-actions">
+                <button id="btn-resume" class="btn btn--primary" type="button">RESUME</button>
+                <button id="btn-pause-restart" class="btn btn--secondary" type="button">RESTART</button>
+                <button id="btn-pause-menu" class="btn btn--ghost" type="button">MAIN MENU</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- State 6: Game Over Overlay -->
+          <div id="overlay-gameover" class="board-overlay" hidden>
+            <div class="overlay-card glass-panel gameover-card">
+              <span id="gameover-record-badge" class="record-badge" hidden>NEW HIGH SCORE!</span>
+              <h2 class="overlay-title overlay-title--danger">GAME OVER</h2>
+
+              <div class="gameover-scores">
+                <div class="go-score-box go-score-box--main">
+                  <span>FINAL SCORE</span>
+                  <strong id="go-final-score">0</strong>
+                </div>
+                <div class="go-score-row">
+                  <div class="go-score-box">
+                    <span>BEST SCORE</span>
+                    <strong id="go-best-score">0</strong>
+                  </div>
+                  <div class="go-score-box">
+                    <span>LAST SCORE</span>
+                    <strong id="go-last-score">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overlay-actions">
+                <button id="btn-restart" class="btn btn--primary" type="button">PLAY AGAIN</button>
+                <button id="btn-gameover-menu" class="btn btn--secondary" type="button">MAIN MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- On-Screen Directional Pad (D-Pad) -->
+        <div id="dpad-controls" class="dpad-wrapper" aria-label="Directional Controls">
+          <div class="dpad-grid">
+            <button class="dpad-btn dpad-up" data-dir="UP" type="button" aria-label="Move Up">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l-7 8h14z"/></svg>
+            </button>
+            <button class="dpad-btn dpad-left" data-dir="LEFT" type="button" aria-label="Move Left">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l8-7v14z"/></svg>
+            </button>
+            <div class="dpad-center" aria-hidden="true">
+              <span class="dpad-hub"></span>
+            </div>
+            <button class="dpad-btn dpad-right" data-dir="RIGHT" type="button" aria-label="Move Right">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 12l-8 7V5z"/></svg>
+            </button>
+            <button class="dpad-btn dpad-down" data-dir="DOWN" type="button" aria-label="Move Down">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18l7-8H5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="./characters.js"></script>
+  <script defer src="./storage.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./game.js"></script>
+  <script defer src="./script.js"></script>
+</body>
+</html>
